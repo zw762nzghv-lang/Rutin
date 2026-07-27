@@ -1,0 +1,495 @@
+/* =============================================================
+   RENKLERİ BURADAN DEĞİŞTİR.
+   Tüm renkler aşağıdaki değişkenlerde tanımlıdır; kodun geri
+   kalanında gömülü hex renk YOKTUR. Tek yerden temayı değiştir.
+
+   Karanlık tema için ayrı değerler [data-theme="dark"] altında.
+   ============================================================= */
+:root {
+  /* Vurgu / marka */
+  --accent:            #0a84ff;   /* açık mavi vurgu */
+  --accent-strong:     #0060df;   /* basılı / koyu vurgu */
+  --accent-soft:       #e6f1ff;   /* vurgunun çok açık tonu (zeminler) */
+  --on-accent:         #ffffff;   /* vurgu üstündeki metin/ikon */
+
+  /* Zeminler */
+  --bg:                #f2f2f7;   /* sayfa arka planı */
+  --surface:           #ffffff;   /* kart yüzeyi */
+  --surface-2:         #f7f7fb;   /* ikincil yüzey (input vb.) */
+
+  /* Metin */
+  --text:              #1c1c1e;   /* ana metin (koyu) */
+  --text-soft:         #6b6b70;   /* ikincil / soluk metin */
+
+  /* Çizgiler ve durumlar */
+  --border:            #e2e2ea;   /* ince ayraçlar / kenarlıklar */
+  --success:           #34c759;   /* tamamlanma / olumlu */
+  --danger:            #ff3b30;   /* silme / uyarı */
+
+  /* Isı haritası — en açık (boş) ve en koyu (dolu) uçlar */
+  --heat-empty:        #ececf1;
+  --heat-full:         var(--accent);
+
+  /* Gölgeler */
+  --shadow-sm: 0 1px 2px rgba(0,0,0,.06);
+  --shadow-md: 0 6px 20px rgba(0,0,0,.08);
+
+  /* Ölçüler */
+  --radius:       18px;
+  --radius-sm:    12px;
+  --gap:          16px;
+  --tap:          44px;   /* dokunmatik minimum hedef */
+}
+
+/* ----------------- KARANLIK TEMA ----------------- */
+[data-theme="dark"] {
+  --accent:            #0a84ff;   /* aynı mavi vurgu */
+  --accent-strong:     #409cff;
+  --accent-soft:       #16233a;
+  --on-accent:         #ffffff;
+
+  --bg:                #000000;
+  --surface:           #1c1c1e;
+  --surface-2:         #2c2c2e;
+
+  --text:              #f5f5f7;
+  --text-soft:         #98989f;
+
+  --border:            #38383a;
+  --success:           #30d158;
+  --danger:            #ff453a;
+
+  --heat-empty:        #2c2c2e;
+  --heat-full:         var(--accent);
+
+  --shadow-sm: 0 1px 2px rgba(0,0,0,.4);
+  --shadow-md: 0 8px 24px rgba(0,0,0,.5);
+}
+
+/* =============================================================
+   TEMEL
+   ============================================================= */
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+
+body {
+  /* Sistem fontu: iOS'ta San Francisco */
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text",
+               "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.4;
+  /* Tema geçişini yumuşat */
+  transition: background-color .3s ease, color .3s ease;
+}
+
+.app {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: max(env(safe-area-inset-top), 20px) 18px
+           max(env(safe-area-inset-bottom), 24px) 18px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+
+/* Kart temel görünümü */
+.card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  padding: 18px;
+}
+
+/* =============================================================
+   ÜST BAŞLIK
+   ============================================================= */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 2px;
+}
+.topbar__title {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+.topbar__date {
+  margin: 2px 0 0;
+  color: var(--text-soft);
+  font-size: 14px;
+  text-transform: capitalize;
+}
+
+/* Yuvarlak ikon butonu (tema, kapat vb.) */
+.icon-btn {
+  width: var(--tap);
+  height: var(--tap);
+  min-width: var(--tap);
+  border: none;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+  font-size: 20px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: transform .15s ease, background-color .2s ease;
+}
+.icon-btn:active { transform: scale(.9); }
+.icon-btn__glyph { line-height: 1; }
+
+/* =============================================================
+   GÜN İLERLEMESİ
+   ============================================================= */
+.progress-card__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.progress-card__count {
+  font-size: 16px;
+  font-weight: 600;
+}
+.progress-card__pct {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.progress-bar {
+  height: 12px;
+  background: var(--surface-2);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.progress-bar__fill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  border-radius: 999px;
+  /* İlerleme çubuğu dolarken akıcı animasyon */
+  transition: width .5s cubic-bezier(.22,.61,.36,1);
+}
+
+/* =============================================================
+   SERİ İSTATİSTİKLERİ
+   ============================================================= */
+.stats-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gap);
+}
+.stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 16px;
+}
+.stat__value {
+  font-size: 34px;
+  font-weight: 800;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.stat__label {
+  font-size: 13px;
+  color: var(--text-soft);
+}
+
+/* =============================================================
+   BÖLÜM BAŞLIKLARI
+   ============================================================= */
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.section-head__title {
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0;
+}
+.section-head__hint {
+  font-size: 12px;
+  color: var(--text-soft);
+}
+
+.text-btn {
+  border: none;
+  background: transparent;
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 8px 6px;
+  border-radius: var(--radius-sm);
+}
+.text-btn:active { background: var(--accent-soft); }
+
+/* =============================================================
+   BLOKLAR (BUGÜN)
+   ============================================================= */
+.blocks { list-style: none; margin: 0; padding: 0; }
+
+.block {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 6px;
+  min-height: var(--tap);
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.block:last-child { border-bottom: none; }
+
+/* Özel tik kutusu */
+.block__check {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  border-radius: 9px;
+  border: 2px solid var(--border);
+  background: var(--surface-2);
+  display: grid;
+  place-items: center;
+  color: var(--on-accent);
+  transition: background-color .2s ease, border-color .2s ease, transform .15s ease;
+}
+.block__check svg {
+  width: 16px; height: 16px;
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  transition: stroke-dashoffset .25s ease .05s;
+}
+.block.is-done .block__check {
+  background: var(--success);
+  border-color: var(--success);
+}
+/* Tik atınca çizim animasyonu */
+.block.is-done .block__check svg { stroke-dashoffset: 0; }
+/* Dokununca hafif zıplama */
+.block.tapped .block__check { transform: scale(1.18); }
+
+.block__body { display: flex; flex-direction: column; min-width: 0; }
+.block__name {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text);
+  transition: color .2s ease;
+}
+.block__time {
+  font-size: 13px;
+  color: var(--text-soft);
+  font-variant-numeric: tabular-nums;
+}
+.block.is-done .block__name {
+  color: var(--text-soft);
+  text-decoration: line-through;
+  text-decoration-color: var(--text-soft);
+}
+
+.empty-hint {
+  color: var(--text-soft);
+  font-size: 14px;
+  text-align: center;
+  padding: 8px 0 4px;
+}
+
+/* =============================================================
+   ISI HARİTASI
+   ============================================================= */
+.heatmap {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+}
+.heat-cell {
+  aspect-ratio: 1 / 1;
+  border-radius: 10px;
+  background: var(--heat-empty);
+  position: relative;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  color: var(--text-soft);
+  overflow: hidden;
+}
+/* Dolu kısmı vurgu rengiyle, opaklık oranla ayarlanır (JS) */
+.heat-cell__fill {
+  position: absolute;
+  inset: 0;
+  background: var(--heat-full);
+  opacity: 0;
+  transition: opacity .3s ease;
+}
+.heat-cell__day {
+  position: relative;
+  z-index: 1;
+  font-weight: 600;
+}
+.heat-cell.is-today {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.heat-cell.is-filled .heat-cell__day { color: var(--on-accent); }
+
+/* =============================================================
+   ALT BİLGİ
+   ============================================================= */
+.footer {
+  text-align: center;
+  padding-top: 4px;
+}
+.offline-badge {
+  font-size: 12px;
+  color: var(--text-soft);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 6px 12px;
+}
+
+/* =============================================================
+   MODAL (RUTİN DÜZENLEME)
+   ============================================================= */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.modal[hidden] { display: none; }
+
+.modal__scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,.4);
+  animation: fade-in .2s ease;
+}
+.modal__panel {
+  position: relative;
+  width: 100%;
+  max-width: 640px;
+  background: var(--surface);
+  border-radius: 22px 22px 0 0;
+  padding: 20px 18px max(env(safe-area-inset-bottom), 20px);
+  box-shadow: var(--shadow-md);
+  max-height: 88vh;
+  overflow-y: auto;
+  animation: slide-up .28s cubic-bezier(.22,.61,.36,1);
+}
+@media (min-width: 560px) {
+  .modal { align-items: center; }
+  .modal__panel { border-radius: 22px; }
+}
+
+.modal__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.modal__title { font-size: 20px; font-weight: 700; margin: 0; }
+.modal__hint {
+  color: var(--text-soft);
+  font-size: 13px;
+  margin: 0 0 16px;
+}
+
+.editor-list { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.editor-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+  padding: 8px;
+}
+.editor-row input {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 10px;
+  font-size: 15px;
+  font-family: inherit;
+  min-height: var(--tap);
+}
+.editor-row .in-time { width: 116px; min-width: 116px; }
+.editor-row .in-name { flex: 1; min-width: 0; }
+.editor-row input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.editor-row__del {
+  width: var(--tap);
+  height: var(--tap);
+  min-width: var(--tap);
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--danger);
+  font-size: 20px;
+  cursor: pointer;
+}
+.editor-row__del:active { background: var(--surface); }
+
+/* Butonlar */
+.btn {
+  border: none;
+  border-radius: 14px;
+  padding: 14px 18px;
+  font-size: 16px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  min-height: var(--tap);
+  transition: transform .15s ease, background-color .2s ease, opacity .2s ease;
+}
+.btn:active { transform: scale(.97); }
+.btn--primary { background: var(--accent); color: var(--on-accent); }
+.btn--primary:active { background: var(--accent-strong); }
+.btn--soft { background: var(--surface-2); color: var(--text); }
+.btn--ghost {
+  background: transparent;
+  color: var(--accent);
+  border: 1.5px dashed var(--border);
+  width: 100%;
+}
+
+.modal__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+/* =============================================================
+   ANİMASYONLAR
+   ============================================================= */
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slide-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+/* Hareketi azalt tercihi olan kullanıcılar için */
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

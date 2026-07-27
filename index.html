@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <!-- viewport-fit=cover: çentikli/köşeli iPad ekranlarında safe-area için -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+
+  <!-- Adres çubuğu / durum çubuğu rengi (tema JS ile de güncellenir) -->
+  <meta name="theme-color" content="#0a84ff" id="theme-color-meta" />
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+
+  <!-- iOS Safari: "Ana Ekrana Ekle" ile tam ekran davranış -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Rutin" />
+
+  <title>Günlük Rutin Takipçisi</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+
+    <!-- ============ ÜST BAŞLIK ============ -->
+    <header class="topbar">
+      <div class="topbar__titles">
+        <h1 class="topbar__title">Günlük Rutin</h1>
+        <p class="topbar__date" id="today-label">—</p>
+      </div>
+      <button id="theme-toggle" class="icon-btn" type="button"
+              aria-label="Temayı değiştir" title="Aydınlık / karanlık tema">
+        <span class="icon-btn__glyph" id="theme-glyph">☾</span>
+      </button>
+    </header>
+
+    <!-- ============ GÜN İLERLEMESİ ============ -->
+    <section class="card progress-card" aria-live="polite">
+      <div class="progress-card__head">
+        <span class="progress-card__count" id="progress-count">0/0 tamamlandı</span>
+        <span class="progress-card__pct" id="progress-pct">%0</span>
+      </div>
+      <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar">
+        <div class="progress-bar__fill" id="progress-fill"></div>
+      </div>
+    </section>
+
+    <!-- ============ SERİ (STREAK) ============ -->
+    <section class="stats-row">
+      <div class="card stat">
+        <span class="stat__value" id="streak-current">0</span>
+        <span class="stat__label">Güncel seri 🔥</span>
+      </div>
+      <div class="card stat">
+        <span class="stat__value" id="streak-best">0</span>
+        <span class="stat__label">En uzun seri 🏆</span>
+      </div>
+    </section>
+
+    <!-- ============ BUGÜNÜN BLOKLARI ============ -->
+    <section class="card blocks-card">
+      <div class="section-head">
+        <h2 class="section-head__title">Bugünün rutini</h2>
+        <button id="edit-routine" class="text-btn" type="button">Düzenle</button>
+      </div>
+      <ul class="blocks" id="blocks-list"><!-- JS ile doldurulur --></ul>
+      <p class="empty-hint" id="blocks-empty" hidden>
+        Henüz blok yok. “Düzenle” ile rutinini oluştur.
+      </p>
+    </section>
+
+    <!-- ============ HAFTALIK ISI HARİTASI ============ -->
+    <section class="card heatmap-card">
+      <div class="section-head">
+        <h2 class="section-head__title">Son 14 gün</h2>
+        <span class="section-head__hint">koyu = daha çok tamamlandı</span>
+      </div>
+      <div class="heatmap" id="heatmap"><!-- JS ile doldurulur --></div>
+    </section>
+
+    <footer class="footer">
+      <span id="offline-badge" class="offline-badge">Offline hazır</span>
+    </footer>
+  </div>
+
+  <!-- ============ RUTİN DÜZENLEME PENCERESİ (MODAL) ============ -->
+  <div class="modal" id="editor-modal" hidden>
+    <div class="modal__scrim" id="editor-scrim"></div>
+    <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="editor-title">
+      <div class="modal__head">
+        <h2 class="modal__title" id="editor-title">Rutini düzenle</h2>
+        <button id="editor-close" class="icon-btn" type="button" aria-label="Kapat">
+          <span class="icon-btn__glyph">✕</span>
+        </button>
+      </div>
+
+      <p class="modal__hint">
+        Blok ekle, sil, saat ve isimleri değiştir. Değişiklikler bugüne uygulanır;
+        geçmiş günler olduğu gibi kalır.
+      </p>
+
+      <ul class="editor-list" id="editor-list"><!-- JS ile doldurulur --></ul>
+
+      <button id="editor-add" class="btn btn--ghost" type="button">+ Blok ekle</button>
+
+      <div class="modal__actions">
+        <button id="editor-cancel" class="btn btn--soft" type="button">Vazgeç</button>
+        <button id="editor-save" class="btn btn--primary" type="button">Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
