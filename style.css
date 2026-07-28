@@ -254,6 +254,12 @@ body {
   color: var(--text);
   transition: color .2s ease;
 }
+.block__meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
 .block__time {
   font-size: 13px;
   color: var(--text-soft);
@@ -265,12 +271,118 @@ body {
   text-decoration-color: var(--text-soft);
 }
 
+/* İçinde bulunulan blok hafifçe vurgulanır */
+.block.is-now {
+  background: var(--accent-soft);
+  border-radius: 12px;
+  border-bottom-color: transparent;
+}
+
+/* "şimdi" / "sıradaki" rozetleri */
+.badge {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-soft);
+  background: var(--surface-2);
+  border-radius: 999px;
+  padding: 2px 8px;
+  white-space: nowrap;
+}
+.badge--now {
+  color: var(--on-accent);
+  background: var(--accent);
+}
+
 .empty-hint {
   color: var(--text-soft);
   font-size: 14px;
   text-align: center;
   padding: 8px 0 4px;
 }
+
+/* =============================================================
+   HEDEFLER (SÜRE / ADET SAYAÇLARI)
+   ============================================================= */
+.goals {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.goal {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 16px;
+}
+.goal:last-child { border-bottom: none; padding-bottom: 0; }
+
+.goal__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.goal__name {
+  font-size: 16px;
+  font-weight: 500;
+  min-width: 0;
+  transition: color .2s ease;
+}
+.goal__value {
+  font-size: 13px;
+  color: var(--text-soft);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.goal__bar {
+  height: 10px;
+  background: var(--surface-2);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+.goal__fill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  border-radius: 999px;
+  transition: width .4s cubic-bezier(.22,.61,.36,1), background-color .3s ease;
+}
+
+/* Hedefe ulaşınca yeşile döner */
+.goal.is-done .goal__fill { background: var(--success); }
+.goal.is-done .goal__name { color: var(--text-soft); }
+.goal.is-done .goal__value { color: var(--success); font-weight: 600; }
+
+/* Adım butonları: −15dk / +15dk / Bitir */
+.goal__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.2fr;
+  gap: 8px;
+}
+.goal__btn {
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 10px 8px;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  min-height: var(--tap);
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .15s ease, background-color .2s ease;
+}
+.goal__btn:active {
+  transform: scale(.96);
+  background: var(--accent-soft);
+}
+.goal__btn--done { color: var(--accent); }
+.goal.is-done .goal__btn--done { color: var(--text-soft); }
 
 /* =============================================================
    ALT BİLGİ
@@ -337,16 +449,54 @@ body {
   margin: 0 0 16px;
 }
 
+/* Sekmeler (rutin / hedefler) */
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  background: var(--surface-2);
+  border-radius: 12px;
+  padding: 4px;
+  margin-bottom: 16px;
+}
+.tab {
+  border: none;
+  background: transparent;
+  color: var(--text-soft);
+  font-size: 15px;
+  font-weight: 600;
+  font-family: inherit;
+  padding: 10px;
+  border-radius: 9px;
+  cursor: pointer;
+  min-height: 40px;
+  transition: background-color .2s ease, color .2s ease;
+}
+.tab.is-active {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+}
+
 .editor-list { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+/* Her satır kendi içinde iki alt sıra: saatler/hedef + isim */
 .editor-row {
   display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: 8px;
   background: var(--surface-2);
   border-radius: var(--radius-sm);
-  padding: 8px;
+  padding: 10px;
 }
-.editor-row input {
+.editor-row__times,
+.editor-row__main,
+.editor-row__target {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.editor-row input,
+.editor-row select {
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text);
@@ -356,9 +506,14 @@ body {
   font-family: inherit;
   min-height: var(--tap);
 }
-.editor-row .in-time { width: 116px; min-width: 116px; }
+/* Saat alanları: dokununca iOS'ta yerel saat tekerleği açılır */
+.editor-row .in-time { flex: 1; min-width: 0; text-align: center; }
 .editor-row .in-name { flex: 1; min-width: 0; }
-.editor-row input:focus {
+.editor-row .in-target { width: 108px; min-width: 108px; font-variant-numeric: tabular-nums; }
+.editor-row .in-unit { flex: 1; min-width: 0; }
+.editor-row__dash { color: var(--text-soft); font-size: 15px; }
+.editor-row input:focus,
+.editor-row select:focus {
   outline: none;
   border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-soft);

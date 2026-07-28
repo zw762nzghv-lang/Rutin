@@ -49,7 +49,7 @@
       </div>
     </section>
 
-    <!-- ============ BUGÜNÜN BLOKLARI ============ -->
+    <!-- ============ BUGÜNÜN RUTİNİ (SAAT ARALIKLARI) ============ -->
     <section class="card blocks-card">
       <div class="section-head">
         <h2 class="section-head__title">Bugünün rutini</h2>
@@ -57,7 +57,19 @@
       </div>
       <ul class="blocks" id="blocks-list"><!-- JS ile doldurulur --></ul>
       <p class="empty-hint" id="blocks-empty" hidden>
-        Henüz blok yok. “Düzenle” ile rutinini oluştur.
+        Henüz saatli blok yok. “Düzenle” ile ekle.
+      </p>
+    </section>
+
+    <!-- ============ HEDEFLER (SÜRE / ADET) ============ -->
+    <section class="card goals-card">
+      <div class="section-head">
+        <h2 class="section-head__title">Hedefler</h2>
+        <button id="edit-goals" class="text-btn" type="button">Düzenle</button>
+      </div>
+      <ul class="goals" id="goals-list"><!-- JS ile doldurulur --></ul>
+      <p class="empty-hint" id="goals-empty" hidden>
+        Henüz hedef yok. “Düzenle” ile süre hedefi ekle.
       </p>
     </section>
 
@@ -66,25 +78,44 @@
     </footer>
   </div>
 
-  <!-- ============ RUTİN DÜZENLEME PENCERESİ (MODAL) ============ -->
+  <!-- ============ DÜZENLEME PENCERESİ (MODAL) ============ -->
   <div class="modal" id="editor-modal" hidden>
     <div class="modal__scrim" id="editor-scrim"></div>
     <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="editor-title">
       <div class="modal__head">
-        <h2 class="modal__title" id="editor-title">Rutini düzenle</h2>
+        <h2 class="modal__title" id="editor-title">Düzenle</h2>
         <button id="editor-close" class="icon-btn" type="button" aria-label="Kapat">
           <span class="icon-btn__glyph">✕</span>
         </button>
       </div>
 
-      <p class="modal__hint">
-        Blok ekle, sil, saat ve isimleri değiştir. Değişiklikler bugüne uygulanır;
-        geçmiş günler olduğu gibi kalır.
-      </p>
+      <!-- Sekmeler: saatli rutin blokları / süre hedefleri -->
+      <div class="tabs" role="tablist">
+        <button class="tab is-active" id="tab-routine" type="button"
+                role="tab" aria-selected="true" aria-controls="panel-routine">Rutin</button>
+        <button class="tab" id="tab-goals" type="button"
+                role="tab" aria-selected="false" aria-controls="panel-goals">Hedefler</button>
+      </div>
 
-      <ul class="editor-list" id="editor-list"><!-- JS ile doldurulur --></ul>
+      <!-- Sekme 1: saat aralıklı bloklar -->
+      <div class="tabpanel" id="panel-routine" role="tabpanel" aria-labelledby="tab-routine">
+        <p class="modal__hint">
+          Saati olan işler. Bitiş saati isteğe bağlı; boş bırakırsan tek bir an olarak
+          gösterilir. Liste saate göre kendiliğinden sıralanır.
+        </p>
+        <ul class="editor-list" id="editor-list"><!-- JS ile doldurulur --></ul>
+        <button id="editor-add" class="btn btn--ghost" type="button">+ Blok ekle</button>
+      </div>
 
-      <button id="editor-add" class="btn btn--ghost" type="button">+ Blok ekle</button>
+      <!-- Sekme 2: süre / adet hedefleri -->
+      <div class="tabpanel" id="panel-goals" role="tabpanel" aria-labelledby="tab-goals" hidden>
+        <p class="modal__hint">
+          Belirli bir saati olmayan, gün içine yayılan işler. Hedefi saat, dakika
+          veya adet olarak belirle; gün boyunca parça parça işle.
+        </p>
+        <ul class="editor-list" id="editor-goals-list"><!-- JS ile doldurulur --></ul>
+        <button id="editor-add-goal" class="btn btn--ghost" type="button">+ Hedef ekle</button>
+      </div>
 
       <div class="modal__actions">
         <button id="editor-cancel" class="btn btn--soft" type="button">Vazgeç</button>
