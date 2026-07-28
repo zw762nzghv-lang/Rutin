@@ -6,7 +6,7 @@
    1) Yardımcılar (tarih, id)
    2) IndexedDB sarmalayıcı (basit key-value + gün kayıtları)
    3) Veri katmanı (ayarlar, rutin şablonu, gün kayıtları)
-   4) Seri (streak) ve istatistik hesapları
+   4) İstatistik yardımcısı (ısı haritası oranları)
    5) Tema
    6) Arayüz render (bloklar, ilerleme, seri, ısı haritası)
    7) Rutin düzenleme modalı
@@ -237,66 +237,14 @@
   }
 
   /* =========================================================
-     4) SERİ (STREAK) VE İSTATİSTİK
+     4) İSTATİSTİK YARDIMCISI
      ========================================================= */
-  const STREAK_THRESHOLD = 0.7; // günün en az %70'i
 
-  // Tüm gün kayıtlarını tarih->oran haritasına çevirir.
+  // Tüm gün kayıtlarını tarih->oran haritasına çevirir (ısı haritası için).
   function ratioMap(records) {
     const map = new Map();
     for (const rec of records) map.set(rec.date, completion(rec));
     return map;
-  }
-
-  // Belirli bir günün "başarılı" (>= eşik) olup olmadığı.
-  function qualifies(map, key) {
-    return (map.get(key) || 0) >= STREAK_THRESHOLD;
-  }
-
-  // Güncel seri: bugünden geriye doğru ardışık başarılı günler.
-  // Bugün henüz eşiği geçmediyse seriyi KIRMAZ; dünden geriye sayar
-  // (gün hâlâ sürüyor). Bugün eşiği geçtiyse seriye dahil olur.
-  function currentStreak(map) {
-    let streak = 0;
-    let cursor = keyToDate(dateKey());
-
-    // Bugünü yalnızca başarılıysa dahil et.
-    if (qualifies(map, dateKey())) {
-      streak = 1;
-      cursor.setDate(cursor.getDate() - 1);
-    } else {
-      // Bugünü atla, dünden başla.
-      cursor.setDate(cursor.getDate() - 1);
-    }
-
-    // Geriye doğru ardışık başarılı günleri say.
-    while (qualifies(map, dateKey(cursor))) {
-      streak++;
-      cursor.setDate(cursor.getDate() - 1);
-    }
-    return streak;
-  }
-
-  // En uzun seri: tüm geçmişteki en uzun ardışık başarılı gün dizisi.
-  function longestStreak(map) {
-    const keys = [...map.keys()].filter((k) => qualifies(map, k)).sort();
-    let best = 0;
-    let run = 0;
-    let prev = null;
-    for (const k of keys) {
-      if (prev && isNextDay(prev, k)) run++;
-      else run = 1;
-      best = Math.max(best, run);
-      prev = k;
-    }
-    return best;
-  }
-
-  // b, a'nın ertesi günü mü?
-  function isNextDay(aKey, bKey) {
-    const a = keyToDate(aKey);
-    a.setDate(a.getDate() + 1);
-    return dateKey(a) === bKey;
   }
 
   /* =========================================================
@@ -347,8 +295,6 @@
     progressPct: document.getElementById("progress-pct"),
     progressBar: document.getElementById("progress-bar"),
     progressFill: document.getElementById("progress-fill"),
-    streakCurrent: document.getElementById("streak-current"),
-    streakBest: document.getElementById("streak-best"),
     blocksList: document.getElementById("blocks-list"),
     blocksEmpty: document.getElementById("blocks-empty"),
     heatmap: document.getElementById("heatmap"),
@@ -404,13 +350,6 @@
     el.progressBar.setAttribute("aria-valuenow", String(pct));
   }
 
-  // Seri istatistikleri.
-  function renderStreaks(records) {
-    const map = ratioMap(records);
-    el.streakCurrent.textContent = String(currentStreak(map));
-    el.streakBest.textContent = String(longestStreak(map));
-  }
-
   // Son 14 günün ısı haritası.
   function renderHeatmap(records) {
     const map = ratioMap(records);
@@ -463,9 +402,8 @@
     li.classList.toggle("is-done", !!rec.checked[blockId]);
     renderProgress(rec);
 
-    // Seri/ısı haritası bugünün oranından etkilenir; tazele.
+    // Isı haritası bugünün oranından etkilenir; tazele.
     const all = await daysAll();
-    renderStreaks(all);
     renderHeatmap(all);
   }
 
@@ -477,7 +415,6 @@
     renderProgress(rec);
 
     const all = await daysAll();
-    renderStreaks(all);
     renderHeatmap(all);
   }
 

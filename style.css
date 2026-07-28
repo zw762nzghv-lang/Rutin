@@ -183,33 +183,6 @@ body {
 }
 
 /* =============================================================
-   SERİ İSTATİSTİKLERİ
-   ============================================================= */
-.stats-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--gap);
-}
-.stat {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 16px;
-}
-.stat__value {
-  font-size: 34px;
-  font-weight: 800;
-  color: var(--accent);
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-}
-.stat__label {
-  font-size: 13px;
-  color: var(--text-soft);
-}
-
-/* =============================================================
    BÖLÜM BAŞLIKLARI
    ============================================================= */
 .section-head {
