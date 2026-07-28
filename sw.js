@@ -6,7 +6,7 @@
    Sürümü değiştirince (CACHE_VERSION) eski önbellek temizlenir.
    ============================================================= */
 
-const CACHE_VERSION = "rutin-v1";
+const CACHE_VERSION = "rutin-v2";
 const CORE_ASSETS = [
   "./",
   "./index.html",
