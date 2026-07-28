@@ -6,11 +6,10 @@
    1) Yardımcılar (tarih, id)
    2) IndexedDB sarmalayıcı (basit key-value + gün kayıtları)
    3) Veri katmanı (ayarlar, rutin şablonu, gün kayıtları)
-   4) İstatistik yardımcısı (ısı haritası oranları)
-   5) Tema
-   6) Arayüz render (bloklar, ilerleme, seri, ısı haritası)
-   7) Rutin düzenleme modalı
-   8) Başlatma + Service Worker kaydı
+   4) Tema
+   5) Arayüz render (bloklar, ilerleme)
+   6) Rutin düzenleme modalı
+   7) Başlatma + Service Worker kaydı
 
    VERİ MODELİ (özet)
    - settings store (key-value):
@@ -36,12 +35,6 @@
     const m = String(d.getMonth() + 1).padStart(2, "0");
     const day = String(d.getDate()).padStart(2, "0");
     return `${y}-${m}-${day}`;
-  }
-
-  // 'YYYY-MM-DD' -> Date (yerel gün başlangıcı)
-  function keyToDate(key) {
-    const [y, m, d] = key.split("-").map(Number);
-    return new Date(y, m - 1, d);
   }
 
   // Basit benzersiz id
@@ -120,15 +113,12 @@
     return tx(STORE_SETTINGS, "readwrite", (s) => s.put(value, key));
   }
 
-  // days: get / put / tümü
+  // days: get / put
   function dayGet(key) {
     return tx(STORE_DAYS, "readonly", (s) => reqToPromise(s.get(key)));
   }
   function dayPut(record) {
     return tx(STORE_DAYS, "readwrite", (s) => s.put(record));
-  }
-  function daysAll() {
-    return tx(STORE_DAYS, "readonly", (s) => reqToPromise(s.getAll()));
   }
 
   /* =========================================================
@@ -228,27 +218,8 @@
     return rec;
   }
 
-  // Bir gün kaydının tamamlanma oranı (0..1)
-  function completion(rec) {
-    if (!rec || !rec.blocks || rec.blocks.length === 0) return 0;
-    let done = 0;
-    for (const b of rec.blocks) if (rec.checked && rec.checked[b.id]) done++;
-    return done / rec.blocks.length;
-  }
-
   /* =========================================================
-     4) İSTATİSTİK YARDIMCISI
-     ========================================================= */
-
-  // Tüm gün kayıtlarını tarih->oran haritasına çevirir (ısı haritası için).
-  function ratioMap(records) {
-    const map = new Map();
-    for (const rec of records) map.set(rec.date, completion(rec));
-    return map;
-  }
-
-  /* =========================================================
-     5) TEMA
+     4) TEMA
      ========================================================= */
   const themeMeta = document.getElementById("theme-color-meta");
   const themeGlyph = document.getElementById("theme-glyph");
@@ -287,7 +258,7 @@
   }
 
   /* =========================================================
-     6) ARAYÜZ RENDER
+     5) ARAYÜZ RENDER
      ========================================================= */
   const el = {
     todayLabel: document.getElementById("today-label"),
@@ -297,7 +268,6 @@
     progressFill: document.getElementById("progress-fill"),
     blocksList: document.getElementById("blocks-list"),
     blocksEmpty: document.getElementById("blocks-empty"),
-    heatmap: document.getElementById("heatmap"),
   };
 
   // Tik işareti SVG'si (animasyon için stroke-dash kullanır).
@@ -350,40 +320,6 @@
     el.progressBar.setAttribute("aria-valuenow", String(pct));
   }
 
-  // Son 14 günün ısı haritası.
-  function renderHeatmap(records) {
-    const map = ratioMap(records);
-    el.heatmap.innerHTML = "";
-    const DAYS = 14;
-    const today = keyToDate(dateKey());
-
-    for (let i = DAYS - 1; i >= 0; i--) {
-      const d = new Date(today);
-      d.setDate(d.getDate() - i);
-      const key = dateKey(d);
-      const ratio = map.get(key) || 0;
-      const isToday = key === dateKey();
-
-      const cell = document.createElement("div");
-      cell.className = "heat-cell" + (isToday ? " is-today" : "");
-      if (ratio > 0) cell.classList.add("is-filled");
-      cell.title = `${key} — %${Math.round(ratio * 100)}`;
-
-      // Dolu katman: oranla artan opaklık (min 0.18 ki hafif doluluk görünsün).
-      const fill = document.createElement("div");
-      fill.className = "heat-cell__fill";
-      fill.style.opacity = ratio > 0 ? String(0.18 + ratio * 0.82) : "0";
-
-      const dayNum = document.createElement("span");
-      dayNum.className = "heat-cell__day";
-      dayNum.textContent = String(d.getDate());
-
-      cell.appendChild(fill);
-      cell.appendChild(dayNum);
-      el.heatmap.appendChild(cell);
-    }
-  }
-
   function escapeHtml(str) {
     return String(str)
       .replace(/&/g, "&amp;")
@@ -401,10 +337,6 @@
     const rec = await toggleBlock(blockId);
     li.classList.toggle("is-done", !!rec.checked[blockId]);
     renderProgress(rec);
-
-    // Isı haritası bugünün oranından etkilenir; tazele.
-    const all = await daysAll();
-    renderHeatmap(all);
   }
 
   // Tüm ekranı baştan çiz.
@@ -413,13 +345,10 @@
     el.todayLabel.textContent = humanDate();
     renderBlocks(rec);
     renderProgress(rec);
-
-    const all = await daysAll();
-    renderHeatmap(all);
   }
 
   /* =========================================================
-     7) RUTİN DÜZENLEME MODALI
+     6) RUTİN DÜZENLEME MODALI
      ========================================================= */
   const modal = {
     root: document.getElementById("editor-modal"),
@@ -490,7 +419,7 @@
   }
 
   /* =========================================================
-     8) BAŞLATMA + SERVICE WORKER
+     7) BAŞLATMA + SERVICE WORKER
      ========================================================= */
   function bindEvents() {
     document.getElementById("theme-toggle").addEventListener("click", toggleTheme);

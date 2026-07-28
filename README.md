@@ -22,7 +22,7 @@ python3 -m http.server 8000
 |-------|-------|
 | `index.html` | Arayüz iskeleti |
 | `style.css` | Tüm stiller; renkler `:root` içinde CSS değişkeni |
-| `app.js` | Mantık: IndexedDB, render, ısı haritası |
+| `app.js` | Mantık: IndexedDB, render, rutin düzenleme |
 | `manifest.json` | PWA manifesti (ana ekrana ekleme) |
 | `sw.js` | Service worker (offline önbellek) |
 | `icons/` | Uygulama simgeleri |
@@ -42,7 +42,6 @@ python3 -m http.server 8000
 
 - Bugünün blokları + tik kutuları (büyük dokunmatik hedefler)
 - Gün ilerlemesi: `X/Y tamamlandı` + yüzdelik animasyonlu çubuk
-- Son 14 günün ısı haritası (tamamlanma oranına göre renk koyuluğu)
 - Yerel tarihe göre otomatik gün dönümü; dünün işaretleri bugüne taşınmaz
 - Aydınlık/karanlık tema; seçim saklanır
 

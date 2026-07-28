@@ -26,10 +26,6 @@
   --success:           #34c759;   /* tamamlanma / olumlu */
   --danger:            #ff3b30;   /* silme / uyarı */
 
-  /* Isı haritası — en açık (boş) ve en koyu (dolu) uçlar */
-  --heat-empty:        #ececf1;
-  --heat-full:         var(--accent);
-
   /* Gölgeler */
   --shadow-sm: 0 1px 2px rgba(0,0,0,.06);
   --shadow-md: 0 6px 20px rgba(0,0,0,.08);
@@ -58,9 +54,6 @@
   --border:            #38383a;
   --success:           #30d158;
   --danger:            #ff453a;
-
-  --heat-empty:        #2c2c2e;
-  --heat-full:         var(--accent);
 
   --shadow-sm: 0 1px 2px rgba(0,0,0,.4);
   --shadow-md: 0 8px 24px rgba(0,0,0,.5);
@@ -196,11 +189,6 @@ body {
   font-weight: 700;
   margin: 0;
 }
-.section-head__hint {
-  font-size: 12px;
-  color: var(--text-soft);
-}
-
 .text-btn {
   border: none;
   background: transparent;
@@ -283,44 +271,6 @@ body {
   text-align: center;
   padding: 8px 0 4px;
 }
-
-/* =============================================================
-   ISI HARİTASI
-   ============================================================= */
-.heatmap {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 8px;
-}
-.heat-cell {
-  aspect-ratio: 1 / 1;
-  border-radius: 10px;
-  background: var(--heat-empty);
-  position: relative;
-  display: grid;
-  place-items: center;
-  font-size: 11px;
-  color: var(--text-soft);
-  overflow: hidden;
-}
-/* Dolu kısmı vurgu rengiyle, opaklık oranla ayarlanır (JS) */
-.heat-cell__fill {
-  position: absolute;
-  inset: 0;
-  background: var(--heat-full);
-  opacity: 0;
-  transition: opacity .3s ease;
-}
-.heat-cell__day {
-  position: relative;
-  z-index: 1;
-  font-weight: 600;
-}
-.heat-cell.is-today {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
-}
-.heat-cell.is-filled .heat-cell__day { color: var(--on-accent); }
 
 /* =============================================================
    ALT BİLGİ
